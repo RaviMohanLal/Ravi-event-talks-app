@@ -1,0 +1,30 @@
+# Python / Flask / virtualenv
+env/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+# Environment variables
+.env
+# IDE / editor files
+.idea/
+.vscode/
+# OS files
+.DS_Store
+Thumbs.db
+# Logs
+*.log
+# Flask instance folder (if used)
+instance/
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+# Test artifacts
+*.sqlite3

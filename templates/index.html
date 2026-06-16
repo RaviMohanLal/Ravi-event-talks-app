@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigQuery Release Notes</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>BigQuery Release Notes</h1>
+    <button id="refreshBtn" class="btn">Refresh</button>
+    <div id="spinner" class="spinner hidden"></div>
+    <ul id="notesList" class="notes-list"></ul>
+  </div>
+  <script>
+    const notesList = document.getElementById('notesList');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const spinner = document.getElementById('spinner');
+
+    function showSpinner() { spinner.classList.remove('hidden'); }
+    function hideSpinner() { spinner.classList.add('hidden'); }
+
+    async function fetchNotes() {
+      showSpinner();
+      try {
+        const res = await fetch('/api/notes');
+        const notes = await res.json();
+        renderNotes(notes);
+      } catch (e) {
+        console.error('Failed to fetch notes', e);
+      }
+      hideSpinner();
+    }
+
+    function renderNotes(notes) {
+      notesList.innerHTML = '';
+      notes.forEach((note, idx) => {
+        const li = document.createElement('li');
+        li.className = 'note-item';
+        li.innerHTML = `
+          <div class="note-title"><a href="${note.link}" target="_blank">${note.title}</a></div>
+          <div class="note-updated">${new Date(note.updated).toLocaleString()}</div>
+          <div class="note-summary">${note.summary}</div>
+          <button class="tweet-btn" data-index="${idx}">Tweet</button>
+        `;
+        notesList.appendChild(li);
+      });
+    }
+
+    // Tweet button handler
+    notesList.addEventListener('click', (e) => {
+      if (e.target.matches('.tweet-btn')) {
+        const index = e.target.getAttribute('data-index');
+        const note = notesList.children[index];
+        const title = note.querySelector('.note-title a').textContent.trim();
+        const link = note.querySelector('.note-title a').href;
+        const tweetText = encodeURIComponent(`${title} ${link}`);
+        const twitterUrl = `https://twitter.com/intent/tweet?text=${tweetText}`;
+        window.open(twitterUrl, '_blank');
+      }
+    });
+
+    refreshBtn.addEventListener('click', fetchNotes);
+    // Initial load
+    fetchNotes();
+  </script>
+</body>
+</html>
